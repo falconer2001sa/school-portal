@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة التواصل المدرسي الذكية</title>
+    <style>
+        :root {
+            --primary-blue: #1a3a5f;
+            --gold-accent: #c5a059;
+            --success-green: #27ae60;
+            --bg-light: #f4f7f9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            margin: 0; padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        }
+
+        /* رأس الصفحة */
+        .school-header {
+            text-align: center;
+            border-bottom: 2px solid var(--gold-accent);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .search-section {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        input, textarea {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-primary { background: var(--primary-blue); color: white; }
+        .btn-gold { background: var(--gold-accent); color: white; }
+        .btn-success { background: var(--success-green); color: white; width: 100%; }
+
+        /* منطقة النتائج */
+        #mainContent { display: none; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th { background: var(--primary-blue); color: white; padding: 12px; }
+        td { border: 1px solid #eee; padding: 10px; text-align: center; }
+
+        /* صندوق المراسلة */
+        .contact-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff9f0;
+            border: 1px dashed var(--gold-accent);
+            border-radius: 10px;
+        }
+
+        .contact-box h4 { margin-top: 0; color: var(--primary-blue); }
+
+        /* إخفاء العناصر عند الطباعة */
+        @media print {
+            .search-section, .btn, .contact-box { display: none !important; }
+            .container { box-shadow: none; border: none; }
+            body { background: white; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="school-header">
+        <h1>مدرستنا المتميزة</h1>
+        <p>تقرير الأداء الأكاديمي والسلوكي</p>
+    </div>
+
+    <div class="search-section">
+        <input type="text" id="studentId" placeholder="أدخل رقم هوية الطالب (12345)">
+        <button class="btn btn-primary" onclick="showReport()">استعلام</button>
+    </div>
+
+    <div id="mainContent">
+        <div id="reportArea">
+            <h3 style="color: var(--primary-blue);">الطالب: <span id="nameLabel"></span></h3>
+            <p><strong>حالة السلوك:</strong> <span id="behaviorLabel"></span></p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>المادة</th>
+                        <th>الدرجة</th>
+                        <th>التقدير</th>
+                    </tr>
+                </thead>
+                <tbody id="gradesBody"></tbody>
+            </table>
+            
+            <p><strong>ملاحظة الإدارة:</strong> <span id="notesLabel"></span></p>
+            <button class="btn btn-gold" onclick="window.print()">🖨️ طباعة التقرير</button>
+        </div>
+
+        <hr style="margin: 40px 0; border: 0; border-top: 1px solid #eee;">
+
+        <div class="contact-box">
+            <h4>📩 تواصل مباشر مع المعلم</h4>
+            <p style="font-size: 0.9em; color: #666;">يمكنك إرسال استفسار حول درجات أو سلوك ابنك وسيرد عليك المعلم في أقرب وقت.</p>
+            <textarea id="parentMsg" style="width: 100%; height: 100px; margin-bottom: 10px;" placeholder="اكتب رسالتك هنا..."></textarea>
+            <button class="btn btn-success" onclick="sendMessage()">إرسال الرسالة للإدارة</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const studentsDB = {
+        "12345": {
+            name: "سلمان خالد العبدالله",
+            behavior: "ممتاز ومبادر",
+            notes: "سلمان يظهر تقدماً كبيراً في العلوم، ننصح بتنمية مهاراته في الإلقاء.",
+            grades: [
+                {sub: "الرياضيات", score: 95, rank: "ممتاز"},
+                {sub: "العلوم", score: 98, rank: "ممتاز مرتفع"},
+                {sub: "اللغة العربية", score: 89, rank: "جيد جداً"}
+            ]
+        }
+    };
+
+    function showReport() {
+        const id = document.getElementById('studentId').value;
+        const data = studentsDB[id];
+        
+        if(data) {
+            document.getElementById('nameLabel').innerText = data.name;
+            document.getElementById('behaviorLabel').innerText = data.behavior;
+            document.getElementById('notesLabel').innerText = data.notes;
+            
+            let rows = "";
+            data.grades.forEach(g => {
+                rows += `<tr><td>${g.sub}</td><td>${g.score}</td><td>${g.rank}</td></tr>`;
+            });
+            document.getElementById('gradesBody').innerHTML = rows;
+            document.getElementById('mainContent').style.display = 'block';
+        } else {
+            alert("لم يتم العثور على بيانات بهذا الرقم. جرب: 12345");
+        }
+    }
+
+    function sendMessage() {
+        const msg = document.getElementById('parentMsg').value;
+        if(msg.trim() === "") {
+            alert("يرجى كتابة رسالة قبل الإرسال.");
+            return;
+        }
+        alert("تم إرسال رسالتك بنجاح! سيتم الرد عليك عبر البريد المسجل لدينا.");
+        document.getElementById('parentMsg').value = ""; // تفريغ الحقل
+    }
+</script>
+
+</body>
+</html>
